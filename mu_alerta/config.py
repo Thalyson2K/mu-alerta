@@ -79,9 +79,22 @@ def _salvar_json(arq, dados):
     os.replace(tmp, arq)
 
 
-def carregar_config(arq=None):
+PASTA_EMBUTIDA = "amigos"  # só existe dentro do .exe da versão para amigos
+
+
+def _embutido(nome, base=None):
+    """Padrão que veio dentro do .exe (versão para amigos). Fora do .exe, ou sem o arquivo, devolve {}."""
+    base = base or getattr(sys, "_MEIPASS", None)
+    if not base:
+        return {}
+    lido = _ler_json(os.path.join(base, PASTA_EMBUTIDA, nome))
+    return lido if isinstance(lido, dict) else {}
+
+
+def carregar_config(arq=None, base_embutida=None):
     arq = arq or caminho(ARQ_CONFIG)
     cfg = dict(PADRAO)
+    cfg.update({k: v for k, v in _embutido("padrao.json", base_embutida).items() if k in PADRAO})
     lido = _ler_json(arq)
     if isinstance(lido, dict):
         cfg.update({k: v for k, v in lido.items() if k in PADRAO})
@@ -92,9 +105,10 @@ def salvar_config(cfg, arq=None):
     _salvar_json(arq or caminho(ARQ_CONFIG), {k: cfg.get(k, v) for k, v in PADRAO.items()})
 
 
-def carregar_calib(arq=None):
+def carregar_calib(arq=None, base_embutida=None):
     arq = arq or caminho(ARQ_CALIB)
     cal = dict(CALIB_PADRAO)
+    cal.update({k: v for k, v in _embutido("calibracao.json", base_embutida).items() if k in CALIB_PADRAO})
     lido = _ler_json(arq)
     if isinstance(lido, dict):
         cal.update({k: v for k, v in lido.items() if k in CALIB_PADRAO})

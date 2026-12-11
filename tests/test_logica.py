@@ -270,3 +270,26 @@ def test_legenda():
           "hora": datetime.datetime(2026, 12, 11, 8, 15, 32)}
     txt = legenda_morte(ev)
     assert "Quem matou: XXCRAZYXX" in txt and "11/12/2026 08:15:32" in txt and "Karutan (36,167)" in txt
+
+
+def test_padrao_embutido_da_versao_amigos(tmp_path):
+    emb = tmp_path / "exe" / config.PASTA_EMBUTIDA
+    emb.mkdir(parents=True)
+    (emb / "padrao.json").write_text('{"telegram_token": "123:abc", "telegram_chat_id": "", '
+                                     '"telegram_comandos": false, "chave_estranha": 1}')
+    (emb / "calibracao.json").write_text('{"hp_fundo": [0.1, 0.9], "ui": [0.5, 0.95], "ui_cor": [10, 20, 30]}')
+    base = str(tmp_path / "exe")
+    arq = str(tmp_path / "config.json")
+
+    cfg = config.carregar_config(arq, base_embutida=base)
+    assert cfg["telegram_token"] == "123:abc" and cfg["telegram_chat_id"] == ""
+    assert cfg["telegram_comandos"] is False and "chave_estranha" not in cfg
+    assert config.calib_pronta(config.carregar_calib(str(tmp_path / "calib.json"), base_embutida=base))
+
+    # o config.json do PC do amigo vale mais que o padrão embutido
+    (tmp_path / "config.json").write_text('{"telegram_chat_id": "555"}')
+    cfg = config.carregar_config(arq, base_embutida=base)
+    assert cfg["telegram_chat_id"] == "555" and cfg["telegram_token"] == "123:abc"
+
+    # fora do .exe dos amigos nada muda
+    assert config.carregar_config(str(tmp_path / "nada.json"))["telegram_token"] == ""
