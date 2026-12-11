@@ -293,3 +293,34 @@ def test_padrao_embutido_da_versao_amigos(tmp_path):
 
     # fora do .exe dos amigos nada muda
     assert config.carregar_config(str(tmp_path / "nada.json"))["telegram_token"] == ""
+
+
+def test_bot_responde_id_para_outro_chat():
+    import threading
+    import urllib.parse
+    from mu_alerta.telegram import Telegram
+
+    def msg(uid, chat, texto):
+        return {"update_id": uid, "message": {"chat": {"id": chat}, "text": texto}}
+
+    lotes = [{"result": []},
+             {"result": [msg(1, 777, "oi"), msg(2, 777, "oi de novo"), msg(3, 111, "/status")]}]
+    enviados, comandos = [], []
+    parar = threading.Event()
+    t = Telegram("123:abc", "111")
+
+    def falso(metodo, dados=None, timeout=30, cabecalhos=None):
+        if metodo == "sendMessage":
+            enviados.append(dict(urllib.parse.parse_qsl(dados.decode())))
+            return {"ok": True}
+        if not lotes:
+            parar.set()
+            return {"result": []}
+        return lotes.pop(0)
+
+    t._chamar = falso
+    t.ouvir_comandos(lambda c, a: comandos.append(c), parar)
+    import time
+    time.sleep(0.2)  # o comando roda numa thread
+    assert len(enviados) == 1 and enviados[0]["chat_id"] == "777" and "777" in enviados[0]["text"]
+    assert comandos == ["status"]   # mensagem do outro chat não vira comando

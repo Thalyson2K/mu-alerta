@@ -325,7 +325,9 @@ class Painel:
             messagebox.showerror("MU Alerta", "Não consegui falar com o Telegram: %s" % e)
             return
         if not cid:
-            messagebox.showinfo("MU Alerta", "Nenhuma mensagem encontrada. Mande um \"oi\" para o seu bot e tente de novo.")
+            messagebox.showinfo("MU Alerta", "Nenhuma mensagem encontrada. Mande um \"oi\" para o bot e tente de novo.\n\n"
+                                             "Se o bot responder no Telegram com \"Seu ID de chat é...\", copie esse "
+                                             "número, cole no campo \"ID do chat\" e salve.")
             return
         self.vars["telegram_chat_id"][0].set(cid)
         messagebox.showinfo("MU Alerta", "Chat encontrado: %s (%s)" % (nome, cid))

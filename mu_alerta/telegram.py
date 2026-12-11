@@ -60,12 +60,23 @@ class Telegram:
                 time.sleep(2 * (i + 1))
         return False
 
+    def _responder_id(self, chat_id):
+        msg = ("Seu ID de chat é: %s\n\nCopie esse número e cole no campo \"ID do chat\" "
+               "do painel do MU Alerta. Depois clique em salvar." % chat_id)
+        dados = urllib.parse.urlencode({"chat_id": chat_id, "text": msg}).encode()
+        try:
+            self._chamar("sendMessage", dados, 15)
+        except Exception as e:
+            log.warning("Telegram: não consegui responder o ID para outro chat: %s", e)
+
     def ouvir_comandos(self, ao_receber, parar):
         """Fica lendo mensagens novas do SEU chat e chama ao_receber(comando, argumento).
-        Mensagens de qualquer outro chat são ignoradas."""
+        Mensagens de outro chat não viram comando: a pessoa só recebe, uma vez, o ID do chat dela,
+        para colar no painel do MU Alerta (versão para amigos usando o mesmo bot)."""
         if not self.ok:
             return
         offset = None
+        respondidos = set()
         try:  # descarta o que chegou com o programa fechado
             r = self._chamar("getUpdates?timeout=0", timeout=15)
             if r.get("result"):
@@ -79,7 +90,11 @@ class Telegram:
                 for u in r.get("result", []):
                     offset = u["update_id"] + 1
                     m = u.get("message") or {}
-                    if str((m.get("chat") or {}).get("id")) != self.chat_id:
+                    outro = str((m.get("chat") or {}).get("id"))
+                    if outro != self.chat_id:
+                        if m and outro not in respondidos:
+                            respondidos.add(outro)
+                            self._responder_id(outro)
                         continue
                     txt = (m.get("text") or "").strip()
                     if txt.startswith("/"):
