@@ -1,0 +1,15 @@
+{
+  "processos": ["main.exe"],
+  "telegram_token": "COLE_AQUI_O_TOKEN_DO_SEU_BOT",
+  "telegram_chat_id": "",
+  "telegram_comandos": true,
+  "modo_hp": "orbe",
+  "segundos_para_morte": 1.5,
+  "ler_matador": true,
+  "espera_matador": 12,
+  "aviso_hp_baixo": true,
+  "hp_baixo_porcento": 30,
+  "aviso_cliente_fechou": true,
+  "som": true,
+  "salvar_prints": true
+}
