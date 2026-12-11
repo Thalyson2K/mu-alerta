@@ -249,8 +249,15 @@ class App:
         log.info("MU Alerta %s iniciado (OCR: %s)", VERSAO, self.ocr.idioma or "indisponível")
         if self.telegram.ok:
             threading.Thread(target=self.telegram.texto, daemon=True,
-                             args=("🟢 MU Alerta ligado. Mande /ajuda para ver os comandos.",)).start()
+                             args=(mensagem_ligado(self.cfg),)).start()
         self.icone.run()
+
+
+def mensagem_ligado(cfg):
+    """Com os comandos desligados (versão para amigos), não manda usar /ajuda."""
+    if cfg.get("telegram_comandos"):
+        return "🟢 MU Alerta ligado. Mande /ajuda para ver os comandos."
+    return "🟢 MU Alerta ligado. Os avisos vão chegar aqui."
 
 
 def principal():

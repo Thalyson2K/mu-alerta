@@ -324,3 +324,9 @@ def test_bot_responde_id_para_outro_chat():
     time.sleep(0.2)  # o comando roda numa thread
     assert len(enviados) == 1 and enviados[0]["chat_id"] == "777" and "777" in enviados[0]["text"]
     assert comandos == ["status"]   # mensagem do outro chat não vira comando
+
+
+def test_mensagem_ligado():
+    from mu_alerta.app import mensagem_ligado
+    assert "/ajuda" in mensagem_ligado({"telegram_comandos": True})
+    assert "/ajuda" not in mensagem_ligado({"telegram_comandos": False})
